@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OSINT Toolkit</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="rail" aria-label="OSINT tool navigation">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <i data-lucide="radar"></i>
+          </div>
+          <div>
+            <p class="eyebrow">OSINT</p>
+            <h1>Lookup Toolkit</h1>
+          </div>
+        </div>
+
+        <nav class="nav-stack" aria-label="Lookup tools">
+          <button class="nav-item active" data-tool="username" type="button">
+            <i data-lucide="user-round-search"></i>
+            <span>Username Search</span>
+          </button>
+          <button class="nav-item" data-tool="domain" type="button">
+            <i data-lucide="globe-2"></i>
+            <span>Domain Lookup</span>
+          </button>
+          <button class="nav-item" data-tool="email" type="button">
+            <i data-lucide="shield-alert"></i>
+            <span>Email Breach Checker</span>
+          </button>
+        </nav>
+
+        <div class="scope-panel">
+          <span>Active tools</span>
+          <strong>3</strong>
+          <div class="meter" aria-hidden="true"><span></span></div>
+          <p id="lastScan">Ready</p>
+        </div>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Focused OSINT</p>
+            <h2 id="toolTitle">Username Search</h2>
+          </div>
+
+          <form class="command-bar" id="quickSearchForm">
+            <label class="sr-only" for="quickTarget">Quick search</label>
+            <i data-lucide="search"></i>
+            <input id="quickTarget" type="search" value="northline_ops" autocomplete="off" />
+            <button class="primary-action" type="submit">
+              <i data-lucide="scan-search"></i>
+              <span>Run</span>
+            </button>
+          </form>
+
+          <div class="top-actions">
+            <button class="icon-btn" id="themeToggle" type="button" title="Switch theme" aria-label="Switch theme">
+              <i data-lucide="moon"></i>
+            </button>
+            <button class="icon-btn" id="downloadJson" type="button" title="Export JSON" aria-label="Export JSON">
+              <i data-lucide="download"></i>
+            </button>
+          </div>
+        </header>
+
+        <section class="metric-grid" aria-label="Lookup metrics">
+          <article class="metric-card">
+            <span>Searches</span>
+            <strong id="searchCount">0</strong>
+            <small>This session</small>
+          </article>
+          <article class="metric-card accent-teal">
+            <span>Username hits</span>
+            <strong id="usernameHits">0</strong>
+            <small>Platform matches</small>
+          </article>
+          <article class="metric-card accent-amber">
+            <span>Domain signals</span>
+            <strong id="domainSignals">0</strong>
+            <small>DNS and WHOIS</small>
+          </article>
+          <article class="metric-card accent-red">
+            <span>Breach flags</span>
+            <strong id="breachFlags">0</strong>
+            <small>Email exposure</small>
+          </article>
+        </section>
+
+        <section class="tool-panel active" id="usernameTool" data-tool-panel>
+          <div class="tool-grid">
+            <section class="panel input-panel" aria-labelledby="usernameHeading">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">Username</p>
+                  <h3 id="usernameHeading">Username Search</h3>
+                </div>
+                <span class="status-pill live">Ready</span>
+              </div>
+              <form class="lookup-form" id="usernameForm">
+                <label for="usernameInput">Username</label>
+                <input id="usernameInput" type="text" value="northline_ops" autocomplete="off" />
+
+                <label>Platforms</label>
+                <div class="source-grid">
+                  <label><input type="checkbox" name="platform" value="GitHub" checked /> GitHub</label>
+                  <label><input type="checkbox" name="platform" value="X" checked /> X</label>
+                  <label><input type="checkbox" name="platform" value="Reddit" checked /> Reddit</label>
+                  <label><input type="checkbox" name="platform" value="Instagram" checked /> Instagram</label>
+                  <label><input type="checkbox" name="platform" value="TikTok" /> TikTok</label>
+                  <label><input type="checkbox" name="platform" value="Medium" /> Medium</label>
+                </div>
+
+                <div class="slider-row">
+                  <label for="usernameDepth">Match depth</label>
+                  <strong id="usernameDepthValue">70%</strong>
+                </div>
+                <input id="usernameDepth" type="range" min="30" max="100" value="70" />
+
+                <button class="primary-action full-width-action" type="submit">
+                  <i data-lucide="play"></i>
+                  Search username
+                </button>
+              </form>
+            </section>
+
+            <section class="panel results-panel" aria-labelledby="usernameResultsHeading">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">Results</p>
+                  <h3 id="usernameResultsHeading">Platform Matches</h3>
+                </div>
+                <button class="ghost-action compact" data-copy="username" type="button">
+                  <i data-lucide="copy"></i>
+                  Copy
+                </button>
+              </div>
+              <div class="result-list" id="usernameResults"></div>
+            </section>
+
+            <section class="panel side-panel" aria-labelledby="usernameProfileHeading">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">Profile</p>
+                  <h3 id="usernameProfileHeading">Username Summary</h3>
+                </div>
+              </div>
+              <div class="summary-stack" id="usernameSummary"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="tool-panel" id="domainTool" data-tool-panel>
+          <div class="tool-grid">
+            <section class="panel input-panel" aria-labelledby="domainHeading">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">Domain</p>
+                  <h3 id="domainHeading">Domain Lookup</h3>
+                </div>
+                <span class="status-pill live">Ready</span>
+              </div>
+              <form class="lookup-form" id="domainForm">
+                <label for="domainInput">Domain</label>
+                <input id="domainInput" type="text" value="northline-research.net" autocomplete="off" />
+
+                <label>Lookup scope</label>
+                <div class="source-grid">
+                  <label><input type="checkbox" name="domainScope" value="DNS" checked /> DNS</label>
+                  <label><input type="checkbox" name="domainScope" value="WHOIS" checked /> WHOIS</label>
+                  <label><input type="checkbox" name="domainScope" value="SSL" checked /> SSL</label>
+                  <label><input type="checkbox" name="domainScope" value="Subdomains" checked /> Subdomains</label>
+                  <label><input type="checkbox" name="domainScope" value="Headers" /> Headers</label>
+                  <label><input type="checkbox" name="domainScope" value="Reputation" /> Reputation</label>
+                </div>
+
+                <div class="slider-row">
+                  <label for="domainDepth">Subdomain depth</label>
+                  <strong id="domainDepthValue">60%</strong>
+                </div>
+                <input id="domainDepth" type="range" min="20" max="100" value="60" />
+
+                <button class="primary-action full-width-action" type="submit">
+                  <i data-lucide="play"></i>
+                  Lookup domain
+                </button>
+              </form>
+            </section>
+
+            <section class="panel results-panel" aria-labelledby="domainResultsHeading">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">Results</p>
+                  <h3 id="domainResultsHeading">Domain Intelligence</h3>
+                </div>
+                <button class="ghost-action compact" data-copy="domain" type="button">
+                  <i data-lucide="copy"></i>
+                  Copy
+                </button>
+              </div>
+              <div class="result-list" id="domainResults"></div>
+            </section>
+
+            <section class="panel side-panel" aria-labelledby="domainProfileHeading">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">DNS Map</p>
+                  <h3 id="domainProfileHeading">Domain Summary</h3>
+                </div>
+              </div>
+              <canvas id="domainCanvas" class="domain-canvas" aria-label="Domain relationship chart"></canvas>
+              <div class="summary-stack" id="domainSummary"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="tool-panel" id="emailTool" data-tool-panel>
+          <div class="tool-grid">
+            <section class="panel input-panel" aria-labelledby="emailHeading">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">Email</p>
+                  <h3 id="emailHeading">Email Breach Checker</h3>
+                </div>
+                <span class="status-pill warn">Sensitive</span>
+              </div>
+              <form class="lookup-form" id="emailForm">
+                <label for="emailInput">Email address</label>
+                <input id="emailInput" type="email" value="ops.recovery@example.com" autocomplete="off" />
+
+                <label>Exposure types</label>
+                <div class="source-grid">
+                  <label><input type="checkbox" name="breachScope" value="Breaches" checked /> Breaches</label>
+                  <label><input type="checkbox" name="breachScope" value="Pastes" checked /> Pastes</label>
+                  <label><input type="checkbox" name="breachScope" value="Credentials" checked /> Credentials</label>
+                  <label><input type="checkbox" name="breachScope" value="Metadata" checked /> Metadata</label>
+                </div>
+
+                <div class="slider-row">
+                  <label for="emailDepth">Exposure sensitivity</label>
+                  <strong id="emailDepthValue">75%</strong>
+                </div>
+                <input id="emailDepth" type="range" min="25" max="100" value="75" />
+
+                <button class="primary-action full-width-action" type="submit">
+                  <i data-lucide="play"></i>
+                  Check email
+                </button>
+              </form>
+            </section>
+
+            <section class="panel results-panel" aria-labelledby="emailResultsHeading">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">Results</p>
+                  <h3 id="emailResultsHeading">Exposure Findings</h3>
+                </div>
+                <button class="ghost-action compact" data-copy="email" type="button">
+                  <i data-lucide="copy"></i>
+                  Copy
+                </button>
+              </div>
+              <div class="result-list" id="emailResults"></div>
+            </section>
+
+            <section class="panel side-panel" aria-labelledby="emailProfileHeading">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">Risk</p>
+                  <h3 id="emailProfileHeading">Breach Summary</h3>
+                </div>
+              </div>
+              <div class="breach-gauge" aria-label="Email exposure score">
+                <span id="breachGauge">0</span>
+              </div>
+              <div class="summary-stack" id="emailSummary"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="panel report-panel" aria-labelledby="reportHeading">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Session</p>
+              <h3 id="reportHeading">Lookup Report</h3>
+            </div>
+            <div class="inline-controls">
+              <button class="ghost-action compact" id="copyReport" type="button">
+                <i data-lucide="copy"></i>
+                Copy
+              </button>
+              <button class="primary-action compact" id="downloadReport" type="button">
+                <i data-lucide="file-down"></i>
+                Download
+              </button>
+            </div>
+          </div>
+          <pre class="report-preview" id="reportPreview"></pre>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>
